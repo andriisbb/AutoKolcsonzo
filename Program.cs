@@ -1,4 +1,5 @@
 ﻿using AutoKolcsonzo;
+using System.Reflection.Metadata;
 
 List<Auto> autok = new List<Auto>();
 
@@ -30,5 +31,36 @@ Console.WriteLine($"Teherautók száma a flottában:{db:N0}db");
 Console.WriteLine($"Van 10 000 Ft alatti napi díjú autó? {(vanOlcso ? "Igen" : "Nem")}");
 
 
+//C rész
+Console.Write("\nAdd meg a keresett kategóriát (pl. Személyautó, Teherautó, SUV): ");
+string keresett = Console.ReadLine();
 
+Console.Write("Hány napra szeretnél autót bérelni? ");
 
+if (int.TryParse(Console.ReadLine(), out int napok) && napok > 0)
+{
+    bool talalat = false;
+    foreach(Auto auto in autok)
+    {
+        if (auto.KategoriaEgyezik(keresett)==true)
+        {
+            talalat = true;
+            int berletDij = auto.BerlesiDijKalkulator(napok);
+            Console.WriteLine($"- {auto.Tipus} [{auto.Rendszam}]: {berletDij} Ft ({napok} napra)");
+        }
+    }
+    if (talalat == false) Console.WriteLine("Nem található ilyen kategóriájú autó");
+}
+else Console.WriteLine("Nem megfelelő érték!");
+
+//D rész szűrés, írás fájlba
+List<string> teherauto = new List<string>();
+foreach (Auto auto in autok)
+{
+    if (auto.KategoriaEgyezik("teherautó"))
+    {
+        teherauto.Add(auto.ToString());
+    }
+}
+File.WriteAllLines("teherautok.txt", teherauto);
+Console.WriteLine($"Sikeresen elmentve {teherauto.Count} db teherautó a 'teherautok.txt' fájlba");
